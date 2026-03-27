@@ -9,7 +9,35 @@ app.post('/api/pay', async (req, res) => {
     const { email, amount, first_name, last_name, tx_ref } = req.body;
 
     try {
-        const response = await axios.post(
+       const handleUpgrade = async () => {
+  const paymentData = {
+    email: user.email,
+    amount: "150", // 150 ETB for verification
+    first_name: user.name.split(' ')[0],
+    last_name: user.name.split(' ')[1] || 'User',
+    tx_ref: `habesha-love-${Date.now()}`
+  };
+
+  try {
+    const response = await fetch('/api/pay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(paymentData)
+    });
+    
+    const data = await response.json();
+    
+    if (data.status === 'success') {
+      // This redirects the user to Chapa's secure payment page
+      window.location.href = data.data.checkout_url;
+    } else {
+      alert("Payment initialization failed. Please try again.");
+    }
+  } catch (err) {
+    console.error("Payment Error:", err);
+  }
+};
+ const response = await axios.post(
             'https://api.chapa.co/v1/transaction/initialize',
             {
                 amount: amount,
